@@ -1,3 +1,5 @@
+using System.Net.Sockets;
+
 internal class BufferManager
 {
     private int num_bytes;
@@ -17,5 +19,30 @@ internal class BufferManager
     public void InitBuffer()
     {
         buffer = new byte[num_bytes];
+    }
+
+    public bool SetBuffer(SocketAsyncEventArgs args)
+    {
+        if (free_idx_pool.Count > 0)
+        {
+            args.SetBuffer(buffer, free_idx_pool.Pop(), buffer_size);
+        }
+        else
+        {
+            if (num_bytes - buffer_size < cur_index)
+            {
+                return false;
+            }
+
+            args.SetBuffer(buffer, cur_index, buffer_size);
+            cur_index += buffer_size;
+        }
+        return true;
+    }
+
+    public void FreeBuffer(SocketAsyncEventArgs args)
+    {
+        free_idx_pool.Push(args.Offset);
+        args.SetBuffer(null, 0, 0);
     }
 }

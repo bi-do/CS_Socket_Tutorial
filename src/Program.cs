@@ -10,6 +10,19 @@
         net_service.Listen("0.0.0.0", 7979, 100);
 
         Console.WriteLine("Server is Running");
+
+        while (true)
+        {
+            string input = Console.ReadLine();
+
+            if (!string.IsNullOrEmpty(input))
+            {
+                if (input == "EXIT")
+                    break;
+
+                net_service.Broadcast(input);
+            }
+        }
         Console.ReadKey();
     }
 }
